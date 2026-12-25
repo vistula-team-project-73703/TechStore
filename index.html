@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechStore</title>
+  <style>
+    body { font: 16px Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #202b38 }
+    h1, a { color: #2257b8 }
+    h2 { font-size: 20px; margin: 32px 0 14px }
+    form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+    input, button { font: inherit; padding: 9px 12px; border: 1px solid #bac4d0; border-radius: 5px }
+    input[type=number] { width: 130px }
+    button { background: #2257b8; color: white; border: 0; cursor: pointer }
+    table { width: 100%; border-collapse: collapse; text-align: left }
+    th, td { padding: 12px 8px; border-bottom: 1px solid #dde3ea; overflow-wrap: anywhere }
+    th { background: #eef4ff }
+    th:first-child { width: 50% }
+    td button { background: none; padding: 0; color: #b42424; text-decoration: underline }
+  </style>
+</head>
+<body>
+  <h1>TechStore</h1>
+  <h2>{{ "Edit product" if item else "Add product" }}</h2>
+  <form method="post" action="/save">
+    {% if item %}<input type="hidden" name="id" value="{{ item.id }}">{% endif %}
+    <input name="name" placeholder="Product name" value="{{ item.name }}" required>
+    <input name="price" type="number" placeholder="Price (PLN)" min="0" max="999999.99" step="0.01" value="{{ item.price }}" required>
+    <button>{{ "Save" if item else "Add" }}</button>
+    {% if item %}<a href="/">Cancel</a>{% endif %}
+  </form>
+  {% for title, items in [("Our products", local), ("External products from DigitalStore", external)] %}
+    <h2>{{ title }}</h2>
+    {% if items is none %}
+      <p>DigitalStore is temporarily unavailable.</p>
+    {% elif not items %}
+      <p>No products.</p>
+    {% else %}
+      <table>
+        <tr><th>Name</th><th>Price (PLN)</th>{% if loop.first %}<th>Actions</th>{% endif %}</tr>
+        {% set own = loop.first %}
+        {% for p in items %}
+          <tr>
+            <td>{{ p.name }}</td><td>{{ "%.2f"|format(p.price) }}</td>
+            {% if own %}
+              <td><form method="post" action="/delete/{{ p.id }}">
+                <a href="/?edit={{ p.id }}">Edit</a><button>Delete</button>
+              </form></td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+  {% endfor %}
+</body>
+</html>
